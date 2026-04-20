@@ -1,0 +1,113 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX 100
+
+struct Expense {
+    char date[15];
+    char category[20];
+    float amount;
+};
+
+void addExpense() {
+    FILE *fp = fopen("expenses.csv", "a");
+    if (fp == NULL) {
+        printf("Error opening file!\n");
+        return;
+    }
+
+    struct Expense e;
+
+    printf("\nEnter Date (DD/MM/YYYY): ");
+    scanf("%s", e.date);
+
+    printf("Select Category:\n");
+    printf("1. Food\n2. Travel\n3. Books\n4. Entertainment\n5. Other\n");
+    int choice;
+    scanf("%d", &choice);
+
+    switch(choice) {
+        case 1: strcpy(e.category, "Food"); break;
+        case 2: strcpy(e.category, "Travel"); break;
+        case 3: strcpy(e.category, "Books"); break;
+        case 4: strcpy(e.category, "Entertainment"); break;
+        case 5: strcpy(e.category, "Other"); break;
+        default: strcpy(e.category, "Other");
+    }
+
+    printf("Enter Amount: ");
+    scanf("%f", &e.amount);
+
+    fprintf(fp, "%s,%s,%.2f\n", e.date, e.category, e.amount);
+    fclose(fp);
+
+    printf("Expense Added Successfully!\n");
+}
+
+void viewSummary() {
+    FILE *fp = fopen("expenses.csv", "r");
+    if (fp == NULL) {
+        printf("No records found!\n");
+        return;
+    }
+
+    char date[15], category[20];
+    float amount;
+
+    float total = 0, food = 0, travel = 0, books = 0, entertainment = 0, other = 0;
+
+    while (fscanf(fp, "%[^,],%[^,],%f\n", date, category, &amount) != EOF) {
+        total += amount;
+
+        if (strcmp(category, "Food") == 0)
+            food += amount;
+        else if (strcmp(category, "Travel") == 0)
+            travel += amount;
+        else if (strcmp(category, "Books") == 0)
+            books += amount;
+        else if (strcmp(category, "Entertainment") == 0)
+            entertainment += amount;
+        else
+            other += amount;
+    }
+
+    fclose(fp);
+
+    printf("\n------ Expense Summary ------\n");
+    printf("Total Expense: ₹%.2f\n", total);
+    printf("Food: ₹%.2f\n", food);
+    printf("Travel: ₹%.2f\n", travel);
+    printf("Books: ₹%.2f\n", books);
+    printf("Entertainment: ₹%.2f\n", entertainment);
+    printf("Other: ₹%.2f\n", other);
+}
+
+int main() {
+    int choice;
+
+    while(1) {
+        printf("\n==== Budget Buddy ====\n");
+        printf("1. Add Expense\n");
+        printf("2. View Summary\n");
+        printf("3. Exit\n");
+        printf("Enter your choice: ");
+        scanf("%d", &choice);
+
+        switch(choice) {
+            case 1:
+                addExpense();
+                break;
+            case 2:
+                viewSummary();
+                break;
+            case 3:
+                printf("Thank you for using Budget Buddy!\n");
+                exit(0);
+            default:
+                printf("Invalid choice! Try again.\n");
+        }
+    }
+
+    return 0;
+}
